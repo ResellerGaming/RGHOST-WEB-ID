@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RGHOST - VPS Indonesia Murah & Handal</title>
+
+    <style>
+        /* ---------- VARIABEL WARNA ---------- */
+        :root{
+            --merah: #e50914;
+            --merah-gelap: #b20710;
+            --hitam: #0a0a0a;
+            --putih: #ffffff;
+            --abu: #1a1a1a;
+        }
+
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:var(--putih);}
+        body{background:var(--hitam);overflow-x:hidden;}
+
+        /* ==========================================
+           HALAMAN WELCOME (AUTO 4s -> HILANG)
+        ========================================== */
+        #welcome{
+            position:fixed;
+            inset:0;
+            background:radial-gradient(circle,var(--merah-gelap) 0%, var(--hitam) 80%);
+            z-index:9999;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            transition:opacity .8s ease;
+        }
+        /* Glitch text */
+        .glitch{
+            font-size:clamp(3rem,10vw,6rem);
+            font-weight:bold;
+            text-transform:uppercase;
+            letter-spacing:4px;
+            position:relative;
+            color:var(--putih);
+            animation:flicker 1.2s infinite alternate;
+        }
+        .glitch::before,.glitch::after{
+            content:'WELCOME';
+            position:absolute;
+            left:0;top:0;
+            width:100%;height:100%;
+        }
+        .glitch::before{
+            animation:glitch-1 .15s infinite;
+            color:var(--merah);
+            z-index:-1;
+        }
+        .glitch::after{
+            animation:glitch-2 .15s infinite;
+            color:cyan;
+            z-index:-2;
+        }
+        @keyframes flicker{
+            0%,100%{opacity:1;}
+            50%{opacity:.6;}
+        }
+        @keyframes glitch-1{
+            0%,100%{transform:translate(0);}
+            20%{transform:translate(-3px,3px);}
+            40%{transform:translate(3px,-3px);}
+            60%{transform:translate(-3px,-3px);}
+            80%{transform:translate(3px,3px);}
+        }
+        @keyframes glitch-2{
+            0%,100%{transform:translate(0);}
+            20%{transform:translate(3px,-3px);}
+            40%{transform:translate(-3px,3px);}
+            60%{transform:translate(3px,3px);}
+            80%{transform:translate(-3px,-3px);}
+        }
+
+        /* Partikel bergerak */
+        #particles{
+            position:absolute;
+            width:100%;height:100%;
+        }
+        .particle{
+            position:absolute;
+            width:4px;height:4px;
+            background:var(--merah);
+            border-radius:50%;
+            animation:float 15s linear infinite;
+            opacity:.7;
+        }
+        @keyframes float{
+            0%{transform:translateY(110vh) scale(1);}
+            100%{transform:translateY(-10vh) scale(1.8);}
+        }
+
+        /* Progress bar */
+        .progress-bar{
+            position:absolute;
+            bottom:40px;
+            width:250px;height:4px;
+            background:rgba(255,255,255,.2);
+            border-radius:2px;
+            overflow:hidden;
+        }
+        .progress{
+            height:100%;
+            background:var(--merah);
+            width:0%;
+            animation:fill 4s linear forwards;
+            box-shadow:0 0 8px var(--merah);
+        }
+        @keyframes fill{to{width:100%;}}
+
+        /* ==========================================
+           HALAMAN UTAMA
+        ========================================== */
+        #main{display:none;animation:fadeIn 1s ease;}
+
+        header{
+            text-align:center;
+            padding:50px 20px;
+            background:linear-gradient(135deg,var(--merah-gelap),var(--hitam));
+            border-bottom:3px solid var(--merah);
+            position:relative;
+            overflow:hidden;
+        }
+        header::before{ /* neon glow */
+            content:'';
+            position:absolute;
+            left:50%;top:0;
+            width:200%;height:4px;
+            background:var(--merah);
+            transform:translateX(-50%);
+            box-shadow:0 0 20px var(--merah);
+            animation:scanline 3s linear infinite;
+        }
+        @keyframes scanline{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(15px);}}
+
+        header h1{
+            font-size:clamp(2.2rem,7vw,3.5rem);
+            letter-spacing:2px;
+            text-shadow:0 0 10px var(--merah),0 0 20px var(--merah);
+        }
+        header p{color:#ddd;font-size:1.2rem;margin-top:10px;}
+
+        .server-section{
+            max-width:1000px;
+            margin:50px auto;
+            padding:30px;
+            background:var(--abu);
+            border-left:5px solid var(--merah);
+            border-radius:10px;
+            opacity:0;
+            transform:translateY(40px);
+            animation:fadeInUp 1s ease forwards;
+        }
+        .server-section:nth-of-type(2){animation-delay:.2s;}
+        .server-section:nth-of-type(3){animation-delay:.4s;}
+
+        .server-header{display:flex;align-items:center;gap:15px;margin-bottom:20px;}
+        .server-header h2{color:var(--merah);}
+        .badge{background:var(--merah);color:var(--putih);padding:4px 12px;border-radius:20px;font-size:.9rem;margin-left:10px;}
+
+        table{width:100%;border-collapse:none;margin:15px 0;background:var(--hitam);border-radius:8px;overflow:hidden;}
+        th,td{padding:12px;text-align:center;}
+        th{background:var(--merah-gelap);color:var(--putih);}
+        tr:nth-child(even){background:#111;}
+        .price-tag{color:var(--merah);font-weight:bold;font-size:1.1rem;}
+
+        ul.features{list-style:none;margin-top:15px;}
+        ul.features li{padding-left:22px;position:relative;margin:6px 0;}
+        ul.features li::before{content:'✓';position:absolute;left:0;color:var(--merah);font-weight:bold;}
+
+        .cta-section{
+            text-align:center;
+            padding:50px 20px;
+            background:radial-gradient(circle,var(--merah-gelap),var(--hitam) 80%);
+        }
+        .cta-button{
+            display:inline-block;
+            margin:10px;
+            padding:14px 30px;
+            background:var(--merah);
+            color:var(--putih);
+            border-radius:30px;
+            font-weight:bold;
+            text-decoration:none;
+            transition:.3s;
+            box-shadow:0 0 15px var(--merah-gelap);
+        }
+        .cta-button:hover{background:var(--putih);color:var(--merah);box-shadow:0 0 25px var(--merah);}
+
+        footer{text-align:center;padding:25px 10px;color:#777;font-size:.9rem;border-top:1px solid #222;}
+
+        /* Animasi */
+        @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+        @keyframes fadeInUp{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+    </style>
+</head>
+
+<body>
+    <!-- ================= WELCOME SCREEN (AUTO 4s) ================= -->
+    <div id="welcome">
+        <!-- partikel -->
+        <div id="particles"></div>
+
+        <div class="glitch">WELCOME</div>
+        <p style="margin-top:15px;font-size:1.2rem;color:#ccc;">RGHOST VPS – Power Up Your Project</p>
+
+        <div class="progress-bar">
+            <div class="progress"></div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <div id="main">
+        <header>
+            <h1>🌐 RGHOST VPS</h1>
+            <p>VPS Indonesia Murah & Handal – Mulai 45K/Bulan!</p>
+        </header>
+
+        <!-- SERVER 1 -->
+        <section class="server-section">
+            <div class="server-header">
+                <span style="font-size:2.2rem;">🖥️</span>
+                <h2>SERVER 1 — VPS NAT <span class="badge">Low Budget</span></h2>
+            </div>
+            <p><strong>Kode Paket:</strong> RG-S1</p>
+
+            <table>
+                <thead>
+                    <tr><th>Kode</th><th>RAM</th><th>Core</th><th>Harga</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>RG-S1-4/2</td><td>4 GB</td><td>2</td><td class="price-tag">Rp 45.000/bln</td></tr>
+                    <tr><td>RG-S1-8/4</td><td>8 GB</td><td>4</td><td class="price-tag">Rp 85.000/bln</td></tr>
+                    <tr><td>RG-S1-16/4</td><td>16 GB</td><td>4</td><td class="price-tag">Rp 125.000/bln</td></tr>
+                </tbody>
+            </table>
+
+            <ul class="features">
+                <li>VPS NAT (tanpa IPv4 Public)</li>
+                <li>Bisa Upgrade & Perpanjangan kapan saja</li>
+                <li>Free Install Pterodactyl Panel</li>
+                <li>Rakitan Custom: 6K/GB RAM • 11K/core</li>
+            </ul>
+        </section>
+
+        <!-- SERVER 2 -->
+        <section class="server-section">
+            <div class="server-header">
+                <span style="font-size:2.2rem;">🖥️</span>
+                <h2>SERVER 2 — VPS IPv4 PUBLIC</h2>
+            </div>
+            <p><strong>Kode Paket:</strong> RG-S2</p>
+
+            <table>
+                <thead>
+                    <tr><th>Kode</th><th>RAM</th><th>Core</th><th>Harga</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>RG-S2-4/2</td><td>4 GB</td><td>2</td><td class="price-tag">Rp 60.000/bln</td></tr>
+                    <tr><td>RG-S2-8/4</td><td>8 GB</td><td>4</td><td class="price-tag">Rp 75.000/bln</td></tr>
+                    <tr><td>RG-S2-16/6</td><td>16 GB</td><td>6</td><td class="price-tag">Rp 150.000/bln</td></tr>
+                </tbody>
+            </table>
+
+            <ul class="features">
+                <li>Include 1 IPv4 Public</li>
+                <li>Tidak support upgrade (perpanjang saja)</li>
+                <li>Free Install Pterodactyl Panel</li>
+            </ul>
+        </section>
+
+        <!-- CTA & CONTACT -->
+        <div class="cta-section">
+            <h2 style="margin-bottom:15px;">🚀 Mulai Project Anda Sekarang!</h2>
+            <p>Lokasi Server: Indonesia (IIX) – latency terbaik</p>
+
+            <!-- TOMBOL ORDER LANGSUNG KE TELEGRAM -->
+            <a class="cta-button" href="https://t.me/ResellerGamingoffcial" target="_blank">🛒 Order via Telegram</a>
+            <a class="cta-button" href="https://t.me/ResellerGamingoffcial" target="_blank">💬 Chat Admin 1</a>
+            <a class="cta-button" href="https://t.me/Ahmadioffical" target="_blank">💬 Chat Admin 2</a>
+        </div>
+
+        <footer>
+            © 2024 RGHOST VPS Server – Slot terbatas, grab it fast!
+        </footer>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        /* ---------- generate partikel ---------- */
+        const particles = document.getElementById('particles');
+        for(let i=0;i<60;i++){
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random()*100 + '%';
+            p.style.animationDelay = Math.random()*15 + 's';
+            p.style.animationDuration = (15 + Math.random()*10) + 's';
+            particles.appendChild(p);
+        }
+
+        /* ---------- auto masuk ke utama setelah 4 detik ---------- */
+        setTimeout(()=>{
+            document.getElementById('welcome').style.opacity = 0;
+            setTimeout(()=>{
+                document.getElementById('welcome').style.display = 'none';
+                document.getElementById('main').style.display = 'block';
+            },800);
+        },4000);
+    </script>
+</body>
+  </html>
